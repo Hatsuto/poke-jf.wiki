@@ -73,7 +73,7 @@ Add this to the end of `struct Trainer`:
 ```
 
 Inside of the while loop for `parse_trainer()` add this block to the if/else:
-```c
+```diff
         else if (is_literal_token(&key, "Multi Party"))
         {
             if (trainer->multi_team_line)
@@ -96,7 +96,7 @@ Inside of the while loop for `parse_trainer()` add this block to the if/else:
 ```
 
 Finally, in the output function `fprint_trainers()`, for compatibility's sake (as the "default" behavior should still use trainerPic like in vanilla), add this inside the block already handling mugshot functionality (which is originally only for the banner color):
-```c
+```diff
        if (!is_empty_string(trainer->mugshot))
         {
             fprintf(f, "#line %d\n", trainer->mugshot_line);
