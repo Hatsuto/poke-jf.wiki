@@ -121,6 +121,35 @@ Finally, in the output function `fprint_trainers()`, for compatibility's sake (a
 
 With this, adding an entry for "Mugshot Pic:" in `trainers.party` should generate the correct data. Moreover, the vanilla entries for the elite four should all populate the new field with their original TRAINER_PIC ID.
 
+ex.
+```python
+#line 4589
+    [DIFFICULTY_NORMAL][TRAINER_SIDNEY] =
+    {
+#line 4590
+        .trainerName = _("SIDNEY"),
+#line 4591
+        .trainerClass = TRAINER_CLASS_ELITE_FOUR,
+#line 4592
+        .trainerPic = TRAINER_PIC_ELITE_FOUR_SIDNEY,
+#line 4593
+        .gender = TRAINER_GENDER_MALE,
+#line 4594
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_ELITE_FOUR,
+#line 4595
+        .items = { ITEM_FULL_RESTORE, ITEM_FULL_RESTORE },
+#line 4596
+        .battleType = TRAINER_BATTLE_TYPE_SINGLES,
+#line 4597
+        .aiFlags = AI_FLAG_BASIC_TRAINER | AI_FLAG_FORCE_SETUP_FIRST_TURN,
+#line 4598
+        .mugshotColor = MUGSHOT_COLOR_PURPLE,
+#line 0
+        .mugshotPic = TRAINER_PIC_ELITE_FOUR_SIDNEY,
+#line 0
+        .multiTeamSize = MULTI_TEAM_SIZE_FULL,
+```
+
 ## battle_transition.c
 
 UNDER CONSTRUCTION
