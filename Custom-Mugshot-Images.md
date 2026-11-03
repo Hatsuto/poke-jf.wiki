@@ -4,8 +4,6 @@ _Written on pokeemerald-expansion release 1.17.1_
 Script changes to allow separate trainer pics to be used with native B_TRANSITION_MUGSHOT, used in vanilla for the Elite Four.
 Default behavior is a closeup of the trainer sprite, so this just stores a separate image in the Trainer struct and re-points references accordingly.
 
-# Original Functionality
-
 # Notes on original functionality
 
 ## src/battle_transition.c
