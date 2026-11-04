@@ -172,7 +172,10 @@ _(I'm just commenting the old fields here to preserve the diff from the main bra
 ## Functionality so far
 ![GIF of debug gameplay, in which the mugshot transition is of a Cueball from FRLG but the trainer sprite is a Hiker](https://drestlemare.neocities.org/pokemon/romhacking/custom_mug.gif)
 
-At this point, you can already set a separate trainer pic from its mugshot by defining a "Mugshot Pic:" in `trainers.party` on any entry that also defines Mugshot (color). **If you are okay with how vanilla Emerald zooms in on trainer sprites, this is already sufficient without further editing.**
+At this point, you can already set a separate trainer pic from its mugshot by defining a "Mugshot Pic:" in `trainers.party` on any entry that also defines Mugshot (color).
+
+**If you are okay with how vanilla Emerald zooms in on trainer sprites, this is already sufficient without further editing.**
+
 _Note that the vanilla elite four members have their data slightly changed for this, but it just duplicates their trainer pic into the mugshot pic slot._
 
 ### Example used above
