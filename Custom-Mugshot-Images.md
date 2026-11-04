@@ -169,7 +169,7 @@ First, replace the default calls for `GetTrainerPicFromID` with our new `GetMugs
 ```
 _(I'm just commenting the old fields here to preserve the diff from the main branch, it can be outright replaced instead.)_
 
-## Functionality so far
+# Partial Functionality up to this point
 ![GIF of debug gameplay, in which the mugshot transition is of a Cueball from FRLG but the trainer sprite is a Hiker](https://drestlemare.neocities.org/pokemon/romhacking/custom_mug.gif)
 
 At this point, you can already set a separate trainer pic from its mugshot by defining a "Mugshot Pic:" in `trainers.party` on any entry that also defines Mugshot (color).
