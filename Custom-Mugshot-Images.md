@@ -176,7 +176,7 @@ At this point, you can already set a separate trainer pic from its mugshot by de
 
 **If you are okay with how vanilla Emerald zooms in on trainer sprites, this is already sufficient without further editing.**
 
-_Note that the vanilla elite four members have their data slightly changed for this, but it just duplicates their trainer pic into the mugshot pic slot._
+_Note that a mugshot trainer MUST have both Mugshot and "Mugshot Pic" defined. This means the vanilla elite four members need one as well, and if you edited the parser, this is handled already by defaulting to their own trainer pic. If you edit trainers.h manually, you need to add it yourself._
 
 ### Example used above
 ```diff
