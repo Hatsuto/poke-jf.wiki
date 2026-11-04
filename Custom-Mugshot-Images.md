@@ -268,7 +268,7 @@ Moved the player sprite stuff from here:
 
 Getting the scale from pic data and applying it to partner and player sprites, just multiplying by -1 to "flip" it horizontally:
 ```diff
-+        playerBRotationScales= GetTrainerFrontPicMugshotRotation(partnerPicId);
++        playerBRotationScales = GetTrainerFrontPicMugshotRotation(partnerPicId);
 -        SetOamMatrixRotationScaling(partnerSprite->oam.matrixNum, -512, 512, 0);
 +        SetOamMatrixRotationScaling(partnerSprite->oam.matrixNum, -1 * playerBRotationScales, playerBRotationScales, 0);
 ```
