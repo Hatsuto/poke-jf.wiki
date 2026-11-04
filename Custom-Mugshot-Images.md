@@ -286,3 +286,7 @@ With these changes, all mugshots will be full-resolution trainer sprites, allowi
 ![Mugshot transition with full body, un-zoomed trainer sprites](https://drestlemare.neocities.org/pokemon/romhacking/fullbody_mugs.png)
 
 _This doesn't use a custom graphic yet. I'm tired it's 3:40 AM_
+
+## Complex solution - add sprite sizing to trainer pic struct
+
+tl;dr version, add new field to `TrainerFrontPicInfo`, `.shape`, that takes SPRITE_SHAPE() values, defaulted to SPRITE_SHAPE(64x32) and set to SPRITE_SHAPE(64x64) for any full res trainer pics. Calls would need to be updated in `battle_transition.c` to grab these from the sprite data instead of the hard assignment, but it's somewhat better than the above which forces all images to the same dimensions. It does inflate the trainer pic struct minimally but I'd hope that isn't a huge deal.
