@@ -284,4 +284,5 @@ Getting the scale from pic data and applying it to partner and player sprites, j
 With these changes, all mugshots will be full-resolution trainer sprites, allowing you to use custom portraits like in later generations:
 
 ![Mugshot transition with full body, un-zoomed trainer sprites](https://drestlemare.neocities.org/pokemon/romhacking/fullbody_mugs.png)
+
 _This doesn't use a custom graphic yet. I'm tired it's 3:40 AM_
