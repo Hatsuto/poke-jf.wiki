@@ -1,8 +1,10 @@
 # Intro
 _Written on pokeemerald-expansion release 1.17.1_
 
-Script changes to allow separate trainer pics to be used with native B_TRANSITION_MUGSHOT, used in vanilla for the Elite Four.
+Script changes to allow separate trainer pics to be used when calling native B_TRANSITION_MUGSHOT, used in vanilla for the Elite Four.
 Default behavior is a closeup of the trainer sprite, so this just stores a separate image in the Trainer struct and re-points references accordingly.
+
+Heavily based on the pret tutorial for [Custom Battle Mugshots](https://github.com/pret/pokeemerald/wiki/Custom-Battle-Mugshots).
 
 # Notes on original functionality
 
@@ -152,7 +154,7 @@ ex.
 
 ## battle_transition.c
 
-Majority of the work is going to be to `Mugshots_CreateTrainerPics()`, where the default behavior loads all the sprites and configures their properties.
+Now we move on to editing the instantiation part of `Mugshots_CreateTrainerPics()`, where the default behavior loads all the sprites and configures their properties.
 
 First, replace the default calls for `GetTrainerPicFromID` with our new `GetMugshotPicFromID`. Because much of this is handled the same way as regular trainer pics, the properties are interchangeable.
 ```diff
@@ -167,5 +169,26 @@ First, replace the default calls for `GetTrainerPicFromID` with our new `GetMugs
 ```
 _(I'm just commenting the old fields here to preserve the diff from the main branch, it can be outright replaced instead.)_
 
-Then, fields like sprite dimensions also need to be edited
-**UNDER CONSTRUCTION**
+## Functionality so far
+![GIF of debug gameplay, in which the mugshot transition is of a Cueball from FRLG but the trainer sprite is a Hiker](https://drestlemare.neocities.org/pokemon/romhacking/custom_mug.gif)
+At this point, you can already set a separate trainer pic from its mugshot by defining a "Mugshot Pic:" in `trainers.party` on any entry that also defines Mugshot (color).
+```diff
+=== TRAINER_SAWYER_1 ===
+Name: SAWYER
+Class: Hiker
+Pic: Hiker
+Gender: Male
+Music: Hiker
+Double Battle: No
+AI: Basic Trainer
++ Mugshot: Purple
++ Mugshot Pic: Cue Ball FRLG
+```
+
+Some tweaking may need to be done to the graphic data in `src/data/graphics/trainers.h` as well, which already supports mugshot coordinates:
+```diff
+    [TRAINER_PIC_CUE_BALL_FRLG] =
+    {
++        .frontPic = TRAINER_FRONT_PIC(gTrainerFrontPic_CueBallFrlg, gTrainerPalette_CueBallFrlg, -30, 0),
+    },
+```
