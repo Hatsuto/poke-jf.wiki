@@ -199,3 +199,89 @@ Some tweaking may need to be done to the graphic data in `src/data/graphics/trai
 +        .frontPic = TRAINER_FRONT_PIC(gTrainerFrontPic_CueBallFrlg, gTrainerPalette_CueBallFrlg, -30, 0),
     },
 ```
+
+# Notes on mug resolution
+
+From here on it's going to take some tweaking to more of the `battle_transition.c` configuration of the sprites. Namely, `oam.shape` and some consideration for the rotation mode in the trainer pics.
+
+The default attributes are in the function for all 4 potential sprites as follows:
+```c
+        opponentSpriteB->oam.shape = SPRITE_SHAPE(64x32);
+        opponentSpriteB->oam.size = SPRITE_SIZE(64x32);
+        CalcCenterToCornerVec(opponentSpriteB, SPRITE_SHAPE(64x32), SPRITE_SIZE(64x32), ST_OAM_AFFINE_DOUBLE);
+        opponentBRotationScales = GetTrainerFrontPicMugshotRotation(trainerBPicId);
+```
+But the key is that all RotationScales are set in `src/data/graphics/trainers.h` to 0x200 (and some custom scaling for vanilla E4 members) - this can be as low as 0x100 to keep a sprite at its native resolution, allowing for larger sprites to be loaded into the same space. As the scaling is applied after the sprite itself is read, the other dimension values also need to change.
+
+(From this point on I am extrapolating from monkeying around with the values)
+
+`SPRITE_SHAPE` defines how the sprite is read from the data, before any transformations. The original 64x32 shape is what cuts off the natively 64x64 trainer sprites at the hip
+
+## Simple solution - universal change
+_This will cause all mugshots to be fully "zoomed out", losing that zoom-in effect of the vanilla version._
+If that's okay, mainly if your hack doesn't even use the "original" set of E4 member mugshots, the change is simple. Within `Mugshots_CreateTrainerPics`, find all instances of `SPRITE_SHAPE(64x32)` and replace it with `SPRITE_SHAPE(64x64)`. There should be about 8 instances, 2 for each potential sprite in a multi-battle.
+
+This makes all the trainer sprites stay at 64x64... before any zooming happens.
+
+![Mugshots but they don't crop the trainer pics so they just pop out of the frame](https://drestlemare.neocities.org/pokemon/romhacking/giant_mugs.png)
+
+After that, you'll want to make sure any mugshot rotations are set to 0x100 so they don't break out of the transition banner, like above. (Unless you do, because it's funny.)
+
+Quickest way is to change the default in `src/data/graphics/trainers.h`:
+```diff
+#define TRAINER_FRONT_PIC(picFile, paletteFile, ...)                           \
+    (const struct TrainerFrontPicInfo[])                                       \
+    {{                                                                         \
+        .imageData = picFile,                                                  \
+        .paletteData = paletteFile,                                            \
+        .mugshotCoords = {DEFAULT(0, __VA_ARGS__), DEFAULT_2(0, __VA_ARGS__)}, \
+-        .mugshotRotation = DEFAULT_3(0x200, __VA_ARGS__),                      \
++        .mugshotRotation = DEFAULT_3(0x100, __VA_ARGS__),                      \
+    }}
+```
+
+This "un-zooms" all regular sprites, but trainer sprites are handled differently by hard-setting the rotation values to -512 and 512, in order to flip the sprite. We can change this behavior to actually read the trainer pic data and use the mugshotRotation values as normal.
+
+_TODO: write section on creating a mugshot-specific version of `PlayerGenderToFrontTrainerPicId`. Shouldn't be hard for you to figure out though._
+
+Creating new vars for them, as well as moving the call to get the player's pic ID to one spot:
+```diff
+    enum TrainerPicID trainerAPicId = GetMugshotPicFromId(TRAINER_BATTLE_PARAM.opponentA);
+    enum TrainerPicID trainerBPicId = GetMugshotPicFromId(TRAINER_BATTLE_PARAM.opponentB);
+    enum TrainerPicID partnerPicId = GetMugshotPicFromId(gPartnerTrainerId);
++    enum TrainerPicID playerPicId = PlayerGenderToFrontTrainerPicId(gSaveBlock2Ptr->playerGender);
+    struct Coords16 mugshotCoordsA = GetTrainerFrontPicMugshotCoords(trainerAPicId);
+    s16 opponentARotationScales = 0;
+    s16 opponentBRotationScales = 0;
++    s16 playerARotationScales = 0;
++    s16 playerBRotationScales = 0;
+```
+
+Moved the player sprite stuff from here:
+```diff
+-    task->tPlayerSpriteId = CreateTrainerSprite(PlayerGenderToFrontTrainerPicId(gSaveBlock2Ptr->playerGender),
++    task->tPlayerSpriteId = CreateTrainerSprite(playerPicId,
+                                                DISPLAY_WIDTH + 32,
+                                                106,
+                                                0, NULL);
+```
+
+Getting the scale from pic data and applying it to partner and player sprites, just multiplying by -1 to "flip" it horizontally:
+```diff
++        playerBRotationScales= GetTrainerFrontPicMugshotRotation(partnerPicId);
+-        SetOamMatrixRotationScaling(partnerSprite->oam.matrixNum, -512, 512, 0);
++        SetOamMatrixRotationScaling(partnerSprite->oam.matrixNum, -1 * playerBRotationScales, playerBRotationScales, 0);
+```
+```diff
+    opponentARotationScales = GetTrainerFrontPicMugshotRotation(trainerAPicId);
++    playerARotationScales = GetTrainerFrontPicMugshotRotation(playerPicId);
+
+    SetOamMatrixRotationScaling(opponentSpriteA->oam.matrixNum, opponentARotationScales, opponentARotationScales, 0);
+-    SetOamMatrixRotationScaling(playerSprite->oam.matrixNum, -512, 512, 0);
++    SetOamMatrixRotationScaling(playerSprite->oam.matrixNum, -1 * playerARotationScales, playerARotationScales, 0);
+```
+
+With these changes, all mugshots will be full-resolution trainer sprites, allowing you to use custom portraits like in later generations:
+
+![Mugshot transition with full body, un-zoomed trainer sprites](https://drestlemare.neocities.org/pokemon/romhacking/fullbody_mugs.png)
+_This doesn't use a custom graphic yet. I'm tired it's 3:40 AM_
