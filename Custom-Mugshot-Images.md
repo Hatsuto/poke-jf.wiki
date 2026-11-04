@@ -109,7 +109,7 @@ Finally, in the output function `fprint_trainers()`, for compatibility's sake (a
 +            
 +            //For legacy support, defaulting to trainerPic or none
 +            if (!is_empty_string(trainer->mugshot_pic))
-+                fprint_constant(f, "TRAINER_MUG", trainer->mugshot_pic);
++                fprint_constant(f, "TRAINER_PIC", trainer->mugshot_pic);
 +            else if (!is_empty_string(trainer->pic))
 +                fprint_constant(f, "TRAINER_PIC", trainer->pic);
 +            else
@@ -152,4 +152,20 @@ ex.
 
 ## battle_transition.c
 
-UNDER CONSTRUCTION
+Majority of the work is going to be to `Mugshots_CreateTrainerPics()`, where the default behavior loads all the sprites and configures their properties.
+
+First, replace the default calls for `GetTrainerPicFromID` with our new `GetMugshotPicFromID`. Because much of this is handled the same way as regular trainer pics, the properties are interchangeable.
+```diff
++/*
+    enum TrainerPicID trainerAPicId = GetTrainerPicFromId(TRAINER_BATTLE_PARAM.opponentA);
+    enum TrainerPicID trainerBPicId = GetTrainerPicFromId(TRAINER_BATTLE_PARAM.opponentB);
+    enum TrainerPicID partnerPicId = GetTrainerPicFromId(gPartnerTrainerId);
++*/
++    enum TrainerPicID trainerAPicId = GetMugshotPicFromId(TRAINER_BATTLE_PARAM.opponentA);
++    enum TrainerPicID trainerBPicId = GetMugshotPicFromId(TRAINER_BATTLE_PARAM.opponentB);
++    enum TrainerPicID partnerPicId = GetMugshotPicFromId(gPartnerTrainerId);
+```
+_(I'm just commenting the old fields here to preserve the diff from the main branch, it can be outright replaced instead.)_
+
+Then, fields like sprite dimensions also need to be edited
+**UNDER CONSTRUCTION**
