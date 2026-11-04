@@ -46,7 +46,7 @@ In multi-battles, these are all defined similarly for partners earlier in the fu
 
 The goal for this feature is to be able to set a new graphic per trainer, while retaining support for the default zoom-in on their native trainerPic.
 
-## include/data.h
+## Edit structure of include/data.h
 
 To start with, in order to add and point to mugshot pics separate from trainer pics, we need to change the Trainer data struct and add a get for the new field.
 
@@ -64,7 +64,7 @@ static inline const enum TrainerPicID GetMugshotPicFromId(u16 trainerId)
 }
 ```
 
-## tools/trainerproc/main.c
+## (Optional) Enable trainer.party parsing in tools/trainerproc/main.c
 
 This is optional if you edit `src/data/trainers.h` manually, but to give the parsing tool support for a new field it needs to be recognized in a few places.
 
@@ -152,7 +152,7 @@ ex.
         .multiTeamSize = MULTI_TEAM_SIZE_FULL,
 ```
 
-## battle_transition.c
+## Edit sprite retrieval in battle_transition.c
 
 Now we move on to editing the instantiation part of `Mugshots_CreateTrainerPics()`, where the default behavior loads all the sprites and configures their properties.
 
@@ -171,7 +171,11 @@ _(I'm just commenting the old fields here to preserve the diff from the main bra
 
 ## Functionality so far
 ![GIF of debug gameplay, in which the mugshot transition is of a Cueball from FRLG but the trainer sprite is a Hiker](https://drestlemare.neocities.org/pokemon/romhacking/custom_mug.gif)
-At this point, you can already set a separate trainer pic from its mugshot by defining a "Mugshot Pic:" in `trainers.party` on any entry that also defines Mugshot (color).
+
+At this point, you can already set a separate trainer pic from its mugshot by defining a "Mugshot Pic:" in `trainers.party` on any entry that also defines Mugshot (color). **If you are okay with how vanilla Emerald zooms in on trainer sprites, this is already sufficient without further editing.**
+_Note that the vanilla elite four members have their data slightly changed for this, but it just duplicates their trainer pic into the mugshot pic slot._
+
+### Example used above
 ```diff
 === TRAINER_SAWYER_1 ===
 Name: SAWYER
