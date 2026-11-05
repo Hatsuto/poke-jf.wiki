@@ -289,41 +289,41 @@ _This doesn't use a custom graphic yet. I'm tired it's 3:40 AM_
 
 ## Complex solution - add sprite sizing to trainer pic struct
 
-!! Okay hang on it's broken. I broke everything sorry !!
-
 _Apologies to anyone using this as a tutorial, I did the previous "solution" and am building on the changes made in it for this part, rather than them being two separate implementations._
 
 The various SPRITE_SIZE and SPRITE_SHAPE macros are defined in `./include/gba/types.h` and past as expected u8 values into the relevent matrix functions for sprites. Along with existing fields for mugshotCoords (relative placement on-screen prior to the slide animation) and mugshotRotation (transformations, including zoom) we can make these dynamic to allow for various needs.
 
-Adding size and shape to TrainerFrontPicInfo in `include/data.h`:
-```diff
-struct TrainerFrontPicInfo
+Adding a new struct in `include/data.h` for mugshot dimensions:
+```c
+struct TrainerMugshotInfo
 {
-    const u32 *imageData;
-    const u16 *paletteData;
-    const union AnimCmd *const *const animation;
-    const struct Coords16 mugshotCoords;
-    s16 mugshotRotation;
-+    u8 mugshotShape;
-+    u8 mugshotSize;
-};
+    u8 mugshotShape;
+    u8 mugshotSize;
+}
 ```
 Gets:
 ```c
-static inline u8 GetTrainerFrontPicMugshotSize(enum TrainerPicID trainerPic)
+static inline u8 GetTrainerMugshotShape(enum TrainerPicID trainerPic)
 {
-    return gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].frontPic->mugshotSize;
+    return gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].mugPic->mugshotShape;
 }
 
-static inline u8 GetTrainerFrontPicMugshotShape(enum TrainerPicID trainerPic)
+static inline u8 GetTrainerMugshotSize(enum TrainerPicID trainerPic)
 {
-    return gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].frontPic->mugshotShape;
+    return gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].mugPic->mugshotSize;
 }
 ```
-_(Afterthought: You could probably just package **everything** you need from trainer front pics into some kind of struct or just pass the entire TrainerFrontPicInfo, but I'm just keeping things simple to touch as little as possible.)_
+_(This was mostly to keep things separate from how it works in the base expansion code, realistically it could probably all be included in TrainerPicInfo or maybe a separate struct containing all the mugshot specific info like rotation and coords)_
 
-...and to the defaults for all trainer front pics in `src/data/graphics/trainers.h`, using what's already in `battle_transition.c`:
+One caveat is that making a new struct means compatibility with the existing macros in `src/data/graphics/trainers.h`, and it honestly took some doing and this might be the messiest part of this implementation, all to keep direct editing of the array to a minimum. Not wanting to deal with adding support for 5+ arguments in the `metaprogram.c` code, I had to do some macro expansion shenaniganery:
 ```diff
++#define TRAINER_MUGSHOT_DIMS(...)                                   \
++    (const struct TrainerMugshotInfo[])                             \
++    {{                                                              \
++        .mugshotShape = DEFAULT(SPRITE_SHAPE(64x32), __VA_ARGS__),  \
++        .mugshotSize = DEFAULT_2(SPRITE_SIZE(64x32), __VA_ARGS__),  \
++    }}
+
 #define TRAINER_FRONT_PIC(picFile, paletteFile, ...)                           \
     (const struct TrainerFrontPicInfo[])                                       \
     {{                                                                         \
@@ -332,13 +332,37 @@ _(Afterthought: You could probably just package **everything** you need from tra
         .mugshotCoords = {DEFAULT(0, __VA_ARGS__), DEFAULT_2(0, __VA_ARGS__)}, \
 -        .mugshotRotation = DEFAULT_3(0x100, __VA_ARGS__),                      \
 +        .mugshotRotation = DEFAULT_3(0x200, __VA_ARGS__),                      \
-+        .mugshotShape = SPRITE_SHAPE(64x32, __VA_ARGS__),                      \
-+        .mugshotSize = SPRITE_SIZE(64x32, __VA_ARGS__),                        \
-    }}
+-    }}                                                                         \
++    }},                                                                        \
++    .mugPic = TRAINER_MUGSHOT_DIMS()
+
++#define TRAINER_FRONT_PIC_MUG(picFile, paletteFile, ...)                       \
++    (const struct TrainerFrontPicInfo[])                                       \
++    {{                                                                         \
++        .imageData = picFile,                                                  \
++        .paletteData = paletteFile,                                            \
++        .mugshotCoords = {DEFAULT(0, __VA_ARGS__), DEFAULT_2(0, __VA_ARGS__)}, \
++        .mugshotRotation = DEFAULT_3(0x200, __VA_ARGS__),                      \
++    }}
 ```
 _(Following the previous section's "simple" implementation, note that we're setting resetting rotation to 0x200 and SPRITE_SHAPE to 64x32 so they're back to their default behavior. This does mean that to define them otherwise, you should define mugshotRotation as well, but that goes hand-in-hand with anything that isn't 64x32.)_
 
-With that done, we add the calls to the function and replace the hard settings for those macros.
+With the above change, it automatically populates all existing TRAINER_PIC_ entries with an additional definition for `.mugPic`, with default 64x32 sprite settings. This is bundled in the TRAINER_FRONT_PIC macro itself, so I broke out a second one to use if you're defining a mugshot specifically - TRAINER_FRONT_PIC_MUG is simply the original macro without the default `.mugPic` definition.
+
+Here's an example of how it's used, versus a vanilla entry:
+```c
+    [TRAINER_PIC_PAINTER_FRLG] =
+    {
+        .frontPic = TRAINER_FRONT_PIC(gTrainerFrontPic_PainterFrlg, gTrainerPalette_PainterFrlg), //Automatically generates default .mugPic too
+    },
+    [TRAINER_PIC_HILDA_MUG] =
+    {
+        .frontPic = TRAINER_FRONT_PIC_MUG(gTrainerFrontPic_HildaVs, gTrainerPalette_HildaVs, 0, 0, 0x100), //Does not include .mugPic, defined after
+        .mugPic = TRAINER_MUGSHOT_DIMS(SPRITE_SHAPE(64x64)), //This defines it with a new sprite shape, but default sprite size
+    }
+```
+
+Finally, we add the calls to the `battle_transition.c` function and replace the hard settings for those macros.
 
 Insantiation:
 ```c
@@ -357,5 +381,9 @@ Do this for all four sprites (only showing for the first instance for brevity):
 +        CalcCenterToCornerVec(opponentSpriteB, opponentBShape, opponentBSize, ST_OAM_AFFINE_DOUBLE);
 ```
 _(Remember to edit the pointers in the params properly, too. It uses "trainerA" and "trainerB" for opponents, "player" and "partner" for player-side trainer PicID's.)_
+
+After adding a 64x64 mug to test with, the result is being able to change the sprite rules for every trainer:
+
+![Mugshot transition, the player uses a cropped version of Hilda from BW at full resolution, and the opponent has the default zoomed-in cueball FRLG sprite](https://drestlemare.neocities.org/pokemon/romhacking/custom_mug_complete.png)
 
 (By the way, for quick testing this - the player trainer pic pointers are in `src/data/pokemon/trainer_class_lookups.h` defined as [FACILITY_CLASS_BRENDAN] and [FACILITY_CLASS_MAY]. Realistically, the function in `battle_transition.c` for calling the pic itself (`PlayerGenderToFrontTrainerPicId`) should be changed to a new function pointing to a separate mugshot, but I'm going to cover that another time when I actually do it.)
