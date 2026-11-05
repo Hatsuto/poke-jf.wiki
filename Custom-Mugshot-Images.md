@@ -289,4 +289,73 @@ _This doesn't use a custom graphic yet. I'm tired it's 3:40 AM_
 
 ## Complex solution - add sprite sizing to trainer pic struct
 
-tl;dr version, add new field to `TrainerFrontPicInfo`, `.shape`, that takes SPRITE_SHAPE() values, defaulted to SPRITE_SHAPE(64x32) and set to SPRITE_SHAPE(64x64) for any full res trainer pics. Calls would need to be updated in `battle_transition.c` to grab these from the sprite data instead of the hard assignment, but it's somewhat better than the above which forces all images to the same dimensions. It does inflate the trainer pic struct minimally but I'd hope that isn't a huge deal.
+!! Okay hang on it's broken. I broke everything sorry !!
+
+_Apologies to anyone using this as a tutorial, I did the previous "solution" and am building on the changes made in it for this part, rather than them being two separate implementations._
+
+The various SPRITE_SIZE and SPRITE_SHAPE macros are defined in `./include/gba/types.h` and past as expected u8 values into the relevent matrix functions for sprites. Along with existing fields for mugshotCoords (relative placement on-screen prior to the slide animation) and mugshotRotation (transformations, including zoom) we can make these dynamic to allow for various needs.
+
+Adding size and shape to TrainerFrontPicInfo in `include/data.h`:
+```diff
+struct TrainerFrontPicInfo
+{
+    const u32 *imageData;
+    const u16 *paletteData;
+    const union AnimCmd *const *const animation;
+    const struct Coords16 mugshotCoords;
+    s16 mugshotRotation;
++    u8 mugshotShape;
++    u8 mugshotSize;
+};
+```
+Gets:
+```c
+static inline u8 GetTrainerFrontPicMugshotSize(enum TrainerPicID trainerPic)
+{
+    return gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].frontPic->mugshotSize;
+}
+
+static inline u8 GetTrainerFrontPicMugshotShape(enum TrainerPicID trainerPic)
+{
+    return gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].frontPic->mugshotShape;
+}
+```
+_(Afterthought: You could probably just package **everything** you need from trainer front pics into some kind of struct or just pass the entire TrainerFrontPicInfo, but I'm just keeping things simple to touch as little as possible.)_
+
+...and to the defaults for all trainer front pics in `src/data/graphics/trainers.h`, using what's already in `battle_transition.c`:
+```diff
+#define TRAINER_FRONT_PIC(picFile, paletteFile, ...)                           \
+    (const struct TrainerFrontPicInfo[])                                       \
+    {{                                                                         \
+        .imageData = picFile,                                                  \
+        .paletteData = paletteFile,                                            \
+        .mugshotCoords = {DEFAULT(0, __VA_ARGS__), DEFAULT_2(0, __VA_ARGS__)}, \
+-        .mugshotRotation = DEFAULT_3(0x100, __VA_ARGS__),                      \
++        .mugshotRotation = DEFAULT_3(0x200, __VA_ARGS__),                      \
++        .mugshotShape = SPRITE_SHAPE(64x32, __VA_ARGS__),                      \
++        .mugshotSize = SPRITE_SIZE(64x32, __VA_ARGS__),                        \
+    }}
+```
+_(Following the previous section's "simple" implementation, note that we're setting resetting rotation to 0x200 and SPRITE_SHAPE to 64x32 so they're back to their default behavior. This does mean that to define them otherwise, you should define mugshotRotation as well, but that goes hand-in-hand with anything that isn't 64x32.)_
+
+With that done, we add the calls to the function and replace the hard settings for those macros.
+
+Insantiation:
+```c
+    u8 opponentAShape = 0, opponentBShape = 0, playerAShape = 0, playerBShape = 0;
+    u8 opponentASize = 0, opponentBSize = 0, playerASize = 0, playerBSize = 0;
+```
+Do this for all four sprites (only showing for the first instance for brevity):
+```diff
++        opponentBShape = GetTrainerFrontPicMugshotShape(trainerBPicId);
++        opponentBSize = GetTrainerFrontPicMugshotSize(trainerBPicId);
+-        opponentSpriteB->oam.shape = SPRITE_SHAPE(64x32);
++        opponentSpriteB->oam.shape = opponentBShape;
+-        opponentSpriteB->oam.size = SPRITE_SIZE(64x32);
++        opponentSpriteB->oam.size = opponentBSize;
+-        CalcCenterToCornerVec(opponentSpriteB, SPRITE_SHAPE(64x32), SPRITE_SIZE(64x32), ST_OAM_AFFINE_DOUBLE);
++        CalcCenterToCornerVec(opponentSpriteB, opponentBShape, opponentBSize, ST_OAM_AFFINE_DOUBLE);
+```
+_(Remember to edit the pointers in the params properly, too. It uses "trainerA" and "trainerB" for opponents, "player" and "partner" for player-side trainer PicID's.)_
+
+(By the way, for quick testing this - the player trainer pic pointers are in `src/data/pokemon/trainer_class_lookups.h` defined as [FACILITY_CLASS_BRENDAN] and [FACILITY_CLASS_MAY]. Realistically, the function in `battle_transition.c` for calling the pic itself (`PlayerGenderToFrontTrainerPicId`) should be changed to a new function pointing to a separate mugshot, but I'm going to cover that another time when I actually do it.)
