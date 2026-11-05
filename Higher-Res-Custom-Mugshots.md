@@ -218,7 +218,11 @@ But the key is that all RotationScales are set in `src/data/graphics/trainers.h`
 `SPRITE_SHAPE` defines how the sprite is read from the data, before any transformations. The original 64x32 shape is what cuts off the natively 64x64 trainer sprites at the hip
 
 ## Simple solution - universal change
+
+See this commit for just the code changes: https://github.com/Hatsuto/poke-jf/commit/6e0621c558fb685368d76bdb621d4103f7f309c4
+
 _This will cause all mugshots to be fully "zoomed out", losing that zoom-in effect of the vanilla version._
+
 If that's okay, mainly if your hack doesn't even use the "original" set of E4 member mugshots, the change is simple. Within `Mugshots_CreateTrainerPics`, find all instances of `SPRITE_SHAPE(64x32)` and replace it with `SPRITE_SHAPE(64x64)`. There should be about 8 instances, 2 for each potential sprite in a multi-battle.
 
 This makes all the trainer sprites stay at 64x64... before any zooming happens.
