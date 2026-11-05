@@ -387,3 +387,15 @@ After adding a 64x64 mug to test with, the result is being able to change the sp
 ![Mugshot transition, the player uses a cropped version of Hilda from BW at full resolution, and the opponent has the default zoomed-in cueball FRLG sprite](https://drestlemare.neocities.org/pokemon/romhacking/custom_mug_complete.png)
 
 (By the way, for quick testing this - the player trainer pic pointers are in `src/data/pokemon/trainer_class_lookups.h` defined as [FACILITY_CLASS_BRENDAN] and [FACILITY_CLASS_MAY]. Realistically, the function in `battle_transition.c` for calling the pic itself (`PlayerGenderToFrontTrainerPicId`) should be changed to a new function pointing to a separate mugshot, but I'm going to cover that another time when I actually do it.)
+
+# Caveats
+
+Some things I wanted to note as a footnote.
+
+### Scope of changes
+The complete method causes significant changes to the trainer graphics array compared to the simple method, so I would only really recommend going through with that if you plan to have a lot of high resolution mugshots AND want to keep compatibility with the old mugshot method of zooming in on a battle sprite. I did the full method as more of a proof of concept, but that leads to my next caveat...
+
+### Sprite size limitation
+The base ROM seems to only handle sprites up to 64px in either direction, and anything larger would likely have to be handled as multiple separate sprites, which takes much more effort in changing how the animation processes, not to mention potentially loading 8 sprites instead of 4...
+
+As such, and you might have noticed it in the final example, that zoomed 64px sprites might actually end up larger overall than full-res unzoomed sprites, since the transformation (zooming) happens after the load. If the base sprite size could be expanded though, the full method I detailed finds more use than the simple one, since you can then define unique sprite shapes and sizes outside the usual 64x64.
