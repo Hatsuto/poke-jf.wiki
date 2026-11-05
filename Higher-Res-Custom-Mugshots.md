@@ -289,7 +289,9 @@ _This doesn't use a custom graphic yet. I'm tired it's 3:40 AM_
 
 ## Complex solution - add sprite sizing to trainer pic struct
 
-_Apologies to anyone using this as a tutorial, I did the previous "solution" and am building on the changes made in it for this part, rather than them being two separate implementations._
+_Apologies to anyone using this as a tutorial, I did the previous "solution" and am building on the changes made in it for this part, rather than them being two separate implementations. Please also read the caveats footnote before doing this part, in case it's not what you want._
+
+See this commit for full details, as I have kept it separate for reasons I detail in the footnote: https://github.com/Hatsuto/poke-jf/commit/805847dbad4410a86ca90f9c00184e637aa0495e
 
 The various SPRITE_SIZE and SPRITE_SHAPE macros are defined in `./include/gba/types.h` and past as expected u8 values into the relevent matrix functions for sprites. Along with existing fields for mugshotCoords (relative placement on-screen prior to the slide animation) and mugshotRotation (transformations, including zoom) we can make these dynamic to allow for various needs.
 
