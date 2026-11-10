@@ -3,7 +3,7 @@
 This is my personal repository for my solo ROMhack project. Currently in the process of importing progress over from a less maintained version of the project, to be cleaned up for properly maintaining this long-term alongside pret and rh-hideout's development progress. More details to come!
 
 # Alterations to pokeemerald-expansion
-Not including content specific to this game (setting, etc.) with the exception of fakemons and custom trainer graphics.
+The base branch does not include content specific to this game (maps, scripts, etc.) with the exception of fakemon and other custom graphics. The intention of the base branch is that it can be reused wholesale for a completely new script and setting, with all my QoL and custom changes included in the final hack.
 
 ## Major changes
 - Vanilla emerald sprites swapped for FRLG-style
@@ -11,6 +11,7 @@ Not including content specific to this game (setting, etc.) with the exception o
 
 ## Minor adjustments
 - Added a few common movement routines
+- Some tilesets altered to make better use of free metatiles
 - New trainer battle type `trainerbattle_no_whiteout` customized a bit from `trainerbattle_earlyrival`
 
 # Release Information
