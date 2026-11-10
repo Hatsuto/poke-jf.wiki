@@ -3,7 +3,7 @@
 This is my personal repository for my solo ROMhack project. Currently in the process of importing progress over from a less maintained version of the project, to be cleaned up for properly maintaining this long-term alongside pret and rh-hideout's development progress. More details to come!
 
 # Alterations to pokeemerald-expansion
-Not including content specific to this game (setting, etc.)
+Not including content specific to this game (setting, etc.) with the exception of fakemons and custom trainer graphics.
 
 ## Major changes
 - Vanilla emerald sprites swapped for FRLG-style
