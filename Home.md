@@ -2,19 +2,21 @@
 
 This is my personal repository for my solo ROMhack project. Currently in the process of importing progress over from a less maintained version of the project, to be cleaned up for properly maintaining this long-term alongside pret and rh-hideout's development progress. More details to come!
 
-# Alterations to pokeemerald-expansion
+# Base branch alterations to pokeemerald-expansion
 The base branch does not include content specific to this game (maps, scripts, etc.) with the exception of fakemon and other custom graphics. The intention of the base branch is that it can be reused wholesale for a completely new script and setting, with all my QoL and custom changes included in the final hack.
 
 ## Major changes
 - Vanilla emerald sprites swapped for FRLG-style
-- Mugshot routine manually altered to allow for full-res portraits
+- Mugshot routine manually altered to allow for customized full-res portraits. Support for this also added to trainerproc
+- Custom fakemon data (stats, dex entries, etc.) and new qgraphical assets added
 
 ## Minor adjustments
+- porymap compile tools added to make
 - Added a few common movement routines
 - Some tilesets altered to make better use of free metatiles
 - New trainer battle type `trainerbattle_no_whiteout` customized a bit from `trainerbattle_earlyrival`
 
-# Release Information
+# Repo organization
 
 ```
  [rh-hideout/pokeemerald-expansion]
