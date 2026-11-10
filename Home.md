@@ -2,10 +2,16 @@
 
 This is my personal repository for my solo ROMhack project. Currently in the process of importing progress over from a less maintained version of the project, to be cleaned up for properly maintaining this long-term alongside pret and rh-hideout's development progress. More details to come!
 
-# Major alterations to pokeemerald-expansion
+# Alterations to pokeemerald-expansion
 Not including content specific to this game (setting, etc.)
+
+## Major changes
 - Vanilla emerald sprites swapped for FRLG-style
 - Mugshot routine manually altered to allow for full-res portraits
+
+## Minor adjustments
+- Added a few common movement routines
+- New trainer battle type `trainerbattle_no_whiteout` customized a bit from `trainerbattle_earlyrival`
 
 # Release Information
 
