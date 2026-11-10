@@ -8,7 +8,7 @@ The base branch does not include content specific to this game (maps, scripts, e
 ## Major changes
 - Vanilla emerald sprites swapped for FRLG-style
 - Mugshot routine manually altered to allow for customized full-res portraits. Support for this also added to trainerproc
-- Custom fakemon data (stats, dex entries, etc.) and new qgraphical assets added
+- Custom fakemon data (stats, dex entries, etc.) and new graphical assets added
 
 ## Minor adjustments
 - porymap compile tools added to make
