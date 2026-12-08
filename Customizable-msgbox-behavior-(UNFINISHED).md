@@ -1,6 +1,7 @@
 # Intro
 
 _Written on pokeemerald-expansion release 1.18.0_
+
 **_This implementation is unfinished. As it is, the msgboxes aren't clearing properly, so it's likely to do with whatever clears the gfx still pointing to the original location._**
 
 Utilizing unused window slots in the overworld screen to create different standard window locations for dialogue boxes. In vanilla, the windows are loaded from an array that currently only contains one entry (coords and dimensions set up to span the bottom 3rd of the screen), and a dummy value. The message function itself calls a routine that is hard-set to use the first index (0), so this just adds a conditional that can be controlled via flag to use different indices.
