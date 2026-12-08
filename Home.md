@@ -46,3 +46,5 @@ The base branch does not include content specific to this game (maps, scripts, e
 ### Various Pokecommunity
 - [FRLG-style RSE overworld sprites](https://www.pokecommunity.com/threads/gen-3-ow-r-s-e-overworlds-to-fr-lg-style-conversions-and-etc.436714/#post-10408255) by Poffin_Case
 - [Accurate Fire Red Overworld Sprites](https://www.pokecommunity.com/threads/fire-red-overworld-sprite-resource.407124/) by various (compiled by kalarie)
+- [Nurse trainer sprite](https://www.pokecommunity.com/threads/the-ds-style-64x64-trainer-sprite-resource.308798/page-3#post-10350075) edited from BW by tdit
+- [Character customization resources](https://www.pokecommunity.com/threads/character-customization-resources.421381/) templates by Coffee Cup
